@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Town view</title>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+</script>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: "Trebuchet MS", system-ui, sans-serif; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .label { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform; }
+  .district {
+    padding: 3px 9px; font: 700 12px/1.2 "Trebuchet MS", system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+    color: #14322a; background: color-mix(in srgb, var(--c) 35%, #fffbe8); border: 2px solid var(--c); border-radius: 3px;
+    box-shadow: 0 2px 0 rgba(0,0,0,.25);
+  }
+  [data-theme=night] .district { color: #fff; background: color-mix(in srgb, var(--c) 45%, #0c1630); box-shadow: 0 0 10px var(--c); }
+  .poi { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .poi svg {
+    width: 20px; height: 20px; padding: 5px; border-radius: 50%; background: #fff; border: 3px solid var(--c);
+    fill: none; stroke: #1d2b33; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; box-shadow: 0 2px 3px rgba(0,0,0,.3);
+  }
+  .poi span { font: 700 9px/1 system-ui, sans-serif; text-transform: uppercase; background: var(--c); color: #fff; padding: 2px 4px; border-radius: 2px; }
+  [data-theme=night] .poi svg { box-shadow: 0 0 10px var(--c); }
+  [data-pixel="1"] .district, [data-pixel="1"] .poi span { font-family: "Courier New", monospace; border-radius: 0; box-shadow: 3px 3px 0 #1b1020; }
+  [data-pixel="1"] .poi svg { border-radius: 0; box-shadow: 3px 3px 0 #1b1020; }
+  #hud {
+    position: fixed; left: 14px; top: 12px; padding: 10px 14px; border-radius: 6px; background: rgba(255,251,236,.9); color: #1d2b33;
+    box-shadow: 0 2px 8px rgba(0,0,0,.2); max-width: 300px;
+  }
+  [data-theme=night] #hud { background: rgba(12,22,48,.85); color: #e8ecff; }
+  #title { font: 700 22px/1.1 Georgia, serif; }
+  #sub { font-size: 12px; opacity: .75; margin: 2px 0 8px; }
+  #hud button, #hud label.btn { font: 600 12px system-ui, sans-serif; padding: 4px 9px; margin: 2px 2px 0 0; border-radius: 12px; border: 1px solid #8a7a5c; background: #f3e6cc; cursor: pointer; color: #1d2b33; display: inline-block; }
+  #hud input[type=file] { display: none; }
+  #hud small { display: block; margin-top: 6px; font-size: 11px; opacity: .7; }
+  .credit { position: fixed; right: 10px; bottom: 6px; font-size: 11px; opacity: .6; color: #1d2b33; }
+  [data-theme=night] .credit { color: #cfd6ff; }
+</style>
+</head>
+<body data-theme="day">
+<canvas id="view"></canvas>
+<div id="labels"></div>
+<div id="hud">
+  <div id="title">…</div>
+  <div id="sub"></div>
+  <button id="theme">Night</button>
+  <label class="btn">Load Watabou JSON<input id="file" type="file" accept=".json,application/json"></label>
+  <button id="pixel">Pixel art</button>
+  <button id="export">Export model</button>
+  <button id="glb">Export GLB</button>
+  <small><label><input id="flip" type="checkbox"> flip Y on import</label>Drag to orbit, right-drag to pan, scroll to zoom. Drop a Watabou JSON export anywhere.</small>
+</div>
+<div class="credit">Layouts from Watabou's Medieval Fantasy City Generator when imported.</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
