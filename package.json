@@ -1,0 +1,6 @@
+{
+  "name": "artheria-town3d",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test test/*.test.mjs", "serve": "npx --yes http-server -p 4330 -c-1 ." }
+}
