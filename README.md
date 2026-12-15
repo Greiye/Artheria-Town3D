@@ -20,7 +20,7 @@ npm test               # node --test: generator, Watabou adapter
 | `?watabou=export.json&name=…` | A Watabou "Export as JSON" file (or drop the file on the page) |
 | `?model=town.json` | A saved TownModel |
 | `&districts=A\|B\|C` | Ward names (Watabou's, or from the lore) |
-| `&trees=broadleaf:2,palm:1` | Tree sprite mix |
+| `&trees=spruce:2,broadleaf:1,palm:1` | Tree sprite mix |
 | `&pixel=1&px=3` | Pixel-art mode, pixel size |
 | `&theme=night` | Night |
 
@@ -47,7 +47,7 @@ saved .town.json ─────────────────────
   lanterns and lit windows.
 - **sprites.js**: pixel-art card trees. Quads that turn only about Y to face the camera
   (cylindrical billboards in the vertex shader), nearest-filtered, alpha-tested, sized in metres
-  (broadleaf 9–14 m, palm 11–16 m), one draw call per kind, with blob shadows.
+  (spruce 14–22 m, broadleaf 9–14 m, palm 11–16 m), one draw call per kind, with blob shadows.
 - **pixel.js**: pixel-art mode. Isometric orthographic camera, scene rendered at 1/`px`
   resolution, posterized, inked outlines from depth breaks, upscaled with nearest filtering.
 - **labels.js**: HTML labels and POI icons projected each frame.
@@ -61,6 +61,6 @@ the documented shape; check Y orientation on a real export (there is a "flip Y" 
 
 ## Assets
 
-- Spruce sprite: left out until its source and licence are confirmed. Drop it in `assets/sprites/spruce.png` and uncomment it in `src/sprites.js`.
+- `assets/sprites/spruce.png`: supplied by Mike; its licence allows use here.
 - `assets/sprites/broadleaf.png`, `palm.png`: drawn for this project.
 - `vendor/`: three.js r187 (MIT, `vendor/THREE-LICENSE`).

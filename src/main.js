@@ -28,7 +28,7 @@ const iso = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 20000);
 let camera = persp;
 const controls = new OrbitControls(camera, canvas);
 const q0 = new URLSearchParams(location.search);
-const treeMix = Object.fromEntries((q0.get('trees') || 'broadleaf:2,palm:1').split(',').map(s => { const [k, w] = s.split(':'); return [k, +(w || 1)]; }));
+const treeMix = Object.fromEntries((q0.get('trees') || 'spruce:2,broadleaf:1,palm:1').split(',').map(s => { const [k, w] = s.split(':'); return [k, +(w || 1)]; }));
 let pixel = q0.get('pixel') === '1', pixelSize = +(q0.get('px') || 3);
 let isoHalf = 300;
 function fitIso(R) { isoHalf = R * 0.8; resize(); }
