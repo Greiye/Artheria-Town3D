@@ -5,7 +5,7 @@ import * as THREE from 'three';
 
 // Height range in metres for each sprite. Width follows the sprite's own aspect ratio.
 export const TREE_KINDS = {
-  // spruce: { url: new URL('../assets/sprites/spruce.png', import.meta.url).href, height: [14, 22] }, // add once its licence is confirmed
+  spruce: { url: new URL('../assets/sprites/spruce.png', import.meta.url).href, height: [14, 22] },
   broadleaf: { url: new URL('../assets/sprites/broadleaf.png', import.meta.url).href, height: [9, 14] },
   palm: { url: new URL('../assets/sprites/palm.png', import.meta.url).href, height: [11, 16] },
 };
