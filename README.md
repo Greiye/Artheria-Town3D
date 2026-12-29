@@ -42,7 +42,13 @@ saved .town.json ─────────────────────
   per seed). Good enough for any burg Watabou never saw; ward names are working names unless given.
 - **watabou.js** reads Watabou's real layout when you have it: exact buildings, walls, roads and
   ward names. Heights, colours and POIs are added here, since Watabou exports 2D only.
-- **render.js** merges all buildings into one vertex-coloured mesh (pyramid roofs, district roof
+- **simpleBuildings.js** turns a footprint into a small building: door on the street side, windows,
+  stone foot, timber frame, eaves, chimney, and marks per trade (tavern sign, shop awning, smithy
+  forge, temple spire, mill wheel). No dependencies; it only appends triangles, so the town stays one
+  mesh. ArtheriaCompendium's world map uses the same file as `site/world/simple-buildings.js`: edit
+  it here and copy it over. `?detail=0` draws walls and roofs only.
+- **uses.js** gives some houses a trade (`use` on a TownModel building).
+- **render.js** merges all buildings into one vertex-coloured mesh (district roof
   colours), instances walls, towers, gates, lanterns. Day/night swaps lights, palette, road glow,
   lanterns and lit windows.
 - **sprites.js**: pixel-art card trees. Quads that turn only about Y to face the camera

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { centroid, area, ccw, sub, norm, len } from './geom.js';
 import { makeRng } from './rng.js';
 import { buildCardTrees } from './sprites.js';
+import { addBuilding, newMesh, streetFinder } from './simpleBuildings.js';
 
 export const PALETTE = {
   roofs: ['#d9663f', '#2a9d8f', '#5c7cba', '#9c5c8f', '#e9a03b', '#5f9e4f', '#e37a6f', '#6f63c9', '#3f8fb0', '#c0634f'],
@@ -84,22 +85,28 @@ export async function buildTown(model, opts = {}) {
 
   // Buildings: one merged, vertex-coloured mesh.
   const roofFor = d => new THREE.Color(d < 0 ? (d === -1 ? PALETTE.keep : PALETTE.outside) : PALETTE.roofs[d % PALETTE.roofs.length]);
-  const b = new BufferBuilder();
+  const b = newMesh();
+  const rgb = hex => new THREE.Color(hex).toArray();
+  const flip = p => [p[0], -p[1]]; // model [x, y north] -> three.js ground [x, z]
+  const doorsTo = streetFinder([...model.roads.map(r => r.points), ...model.squares.map(q => [...q, q[0]])].map(l => l.map(flip)));
   const extras = [];
-  for (const bld of model.buildings) {
-    const poly = ccw(bld.poly);
-    if (poly.length < 3) continue;
-    const a = Math.abs(area(poly));
-    const wall = new THREE.Color(PALETTE.walls[Math.floor(rng() * PALETTE.walls.length)]);
+  model.buildings.forEach((bld, i) => {
+    const poly = bld.poly;
+    if (poly.length < 3) return;
+    const c = centroid(poly);
+    let wall = new THREE.Color(PALETTE.walls[Math.floor(rng() * PALETTE.walls.length)]);
     let roof = roofFor(bld.district).offsetHSL(0, rng.range(-0.05, 0.05), rng.range(-0.06, 0.06));
-    let roofH = Math.min(6, Math.sqrt(a) * 0.38);
-    if (bld.kind === 'temple' || bld.kind === 'landmark') { wall.set('#f6ecd9'); roof = new THREE.Color(PALETTE.temple); roofH = bld.height * 0.7; }
-    if (bld.kind === 'keep') { wall.set(PALETTE.keep); roof = new THREE.Color('#5c6270'); roofH = 1.5; extras.push({ c: centroid(poly), h: bld.height }); }
-    b.prism(poly, bld.height, roofH, wall, roof);
-  }
+    let kind = bld.kind === 'house' ? bld.use || 'house' : bld.kind;
+    if (kind === 'temple' || kind === 'landmark') { kind = 'temple'; wall = new THREE.Color('#f6ecd9'); roof = new THREE.Color(PALETTE.temple); }
+    if (kind === 'keep') { wall = new THREE.Color(PALETTE.keep); extras.push({ c, h: bld.height }); }
+    addBuilding(b, {
+      poly: poly.map(flip), height: bld.height, kind, wall: wall.toArray(), roof: roof.toArray(),
+      seed: `${model.seed}:${i}`, front: doorsTo(...flip(c)), detail: opts.detail ?? 1, rgb,
+    });
+  });
   const buildingsMat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85 });
   mats.buildings = buildingsMat;
-  const buildings = new THREE.Mesh(b.geometry(), buildingsMat);
+  const buildings = new THREE.Mesh(meshGeometry(b), buildingsMat);
   buildings.castShadow = true; buildings.receiveShadow = true;
   root.add(buildings);
   for (const k of extras) {
@@ -158,23 +165,8 @@ export async function buildTown(model, opts = {}) {
   const trees = await buildCardTrees(model.trees, opts.treeMix || { broadleaf: 1 }, rng);
   root.add(trees.group);
 
-  // Night windows: small warm panes on some walls, merged, shown only at night.
-  const panes = [];
-  for (const bld of model.buildings) {
-    if (bld.kind === 'keep' || rng() < 0.2) continue;
-    const poly = ccw(bld.poly);
-    const i = Math.floor(rng() * poly.length), a = poly[i], c = poly[(i + 1) % poly.length];
-    const d = sub(c, a), L = len(d);
-    if (L < 3) continue;
-    const dir = norm(d), out = [dir[1] * 0.15, -dir[0] * 0.15];
-    const mid = [a[0] + d[0] * rng.range(0.3, 0.7) + out[0], a[1] + d[1] * rng.range(0.3, 0.7) + out[1]];
-    const y = Math.min(bld.height - 1.2, rng.range(2, 4));
-    const e = [dir[0] * 1.0, dir[1] * 1.0];
-    const p1 = v3([mid[0] - e[0], mid[1] - e[1]], y), p2 = v3([mid[0] + e[0], mid[1] + e[1]], y);
-    const p3 = v3([mid[0] + e[0], mid[1] + e[1]], y + 2.0), p4 = v3([mid[0] - e[0], mid[1] - e[1]], y + 2.0);
-    panes.push(p1, p2, p3, p1, p3, p4);
-  }
-  const windows = new THREE.Mesh(new THREE.BufferGeometry().setFromPoints(panes), new THREE.MeshBasicMaterial({ color: '#ffc861', side: THREE.DoubleSide, toneMapped: false }));
+  // Night windows: some of the panes, lit, shown only at night.
+  const windows = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(b.lit, 3)), new THREE.MeshBasicMaterial({ color: '#ffc861', side: THREE.DoubleSide, toneMapped: false }));
   root.add(windows);
 
   // Night lanterns: warm dots by main roads and at points of interest.
@@ -232,6 +224,14 @@ export function setupLights(scene, R) {
 }
 
 // --- geometry helpers ---
+
+function meshGeometry({ pos, col }) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  return g;
+}
 
 class BufferBuilder {
   constructor() { this.pos = []; this.col = []; }
