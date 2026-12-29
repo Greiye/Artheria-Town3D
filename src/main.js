@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { generateTown, burgParams } from './generate.js';
 import { fromWatabou } from './watabou.js';
+import { assignUses } from './uses.js';
 import { buildTown, setupLights } from './render.js';
 import { makeLabels } from './labels.js';
 import { PixelPass } from './pixel.js';
@@ -41,7 +42,7 @@ let town = null, updateLabels = () => {}, applyLights = null, theme = new URLSea
 async function show(model) {
   if (town) { scene.remove(town.root); dispose(town.root); }
   scene.children.filter(o => o.isLight).forEach(l => scene.remove(l));
-  town = await buildTown(model, { treeMix });
+  town = await buildTown(assignUses(model), { treeMix, detail: q0.get('detail') === '0' ? 0 : 1 });
   scene.add(town.root);
   applyLights = setupLights(scene, model.radius);
   updateLabels = makeLabels(labelLayer, model);
